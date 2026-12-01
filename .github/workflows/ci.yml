@@ -1,0 +1,21 @@
+name: Capira Contract CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Run unit and proptest fuzz tests
+        run: cargo test --locked || cargo test
+      - name: Install stellar-cli and build Soroban WASM
+        run: |
+          cargo install --locked stellar-cli --features opt
+          stellar contract build
